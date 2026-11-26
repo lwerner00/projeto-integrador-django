@@ -1,5 +1,49 @@
 {% extends 'base.html' %}
+{% load static %}
 
-{% block title %}
-Agendar
+{% block title %}Agendar - Nexo Barbers{% endblock %}
+
+{% block content %}
+
+<main class="pagina-agendamento">
+    <section class="form-agendamento">
+        <h1>Agendar horário</h1>
+        <p>Escolha o serviço, a data e o horário desejado.</p>
+
+        <form>
+            <div class="campo">
+                <label for="servico">Serviço</label>
+                <select id="servico" name="servico">
+                    <option value="">Selecione um serviço</option>
+                    <option value="corte">Corte de cabelo</option>
+                    <option value="barba">Barba</option>
+                    <option value="corte_barba">Corte e barba</option>
+                </select>
+            </div>
+
+            <div class="campo">
+                <label for="data">Data</label>
+                <input type="date" id="data" name="data">
+            </div>
+
+            <div class="campo">
+                <label for="horario">Horário</label>
+                <select id="horario" name="horario">
+                    <option value="">Selecione um horário</option>
+                    <option value="09:00">09:00</option>
+                    <option value="10:00">10:00</option>
+                    <option value="11:00">11:00</option>
+                    <option value="13:00">13:00</option>
+                    <option value="14:00">14:00</option>
+                    <option value="15:00">15:00</option>
+                    <option value="16:00">16:00</option>
+                    <option value="17:00">17:00</option>
+                </select>
+            </div>
+
+            <button type="button" class="btn-agendamento">Confirmar agendamento</button>
+        </form>
+    </section>
+</main>
+
 {% endblock %}
