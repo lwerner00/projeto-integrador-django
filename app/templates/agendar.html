@@ -7,28 +7,49 @@
 
 <main class="pagina-agendamento">
     <section class="form-agendamento">
-        <h1>Agendar horário</h1>
-        <p>Escolha o serviço, a data e o horário desejado.</p>
 
-        <form>
+        <h1>Agendar horário</h1>
+        <p>Escolha o serviço, o barbeiro, a data e o horário.</p>
+
+        {% if erro %}
+            <p class="mensagem-erro">{{ erro }}</p>
+        {% endif %}
+
+        {% if mensagem %}
+            <p class="mensagem-sucesso">{{ mensagem }}</p>
+        {% endif %}
+
+        <form method="post">
+            {% csrf_token %}
+
             <div class="campo">
                 <label for="servico">Serviço</label>
-                <select id="servico" name="servico">
+                <select id="servico" name="servico" required>
                     <option value="">Selecione um serviço</option>
-                    <option value="corte">Corte de cabelo</option>
-                    <option value="barba">Barba</option>
-                    <option value="corte_barba">Corte e barba</option>
+                    <option value="Corte de cabelo">Corte de cabelo</option>
+                    <option value="Barba">Barba</option>
+                    <option value="Corte e barba">Corte e barba</option>
+                </select>
+            </div>
+
+            <div class="campo">
+                <label for="barbeiro">Barbeiro</label>
+                <select id="barbeiro" name="barbeiro" required>
+                    <option value="">Selecione um barbeiro</option>
+                    <option value="Barbeiro 1">Barbeiro 1</option>
+                    <option value="Barbeiro 2">Barbeiro 2</option>
+                    <option value="Barbeiro 3">Barbeiro 3</option>
                 </select>
             </div>
 
             <div class="campo">
                 <label for="data">Data</label>
-                <input type="date" id="data" name="data">
+                <input type="date" id="data" name="data" required>
             </div>
 
             <div class="campo">
                 <label for="horario">Horário</label>
-                <select id="horario" name="horario">
+                <select id="horario" name="horario" required>
                     <option value="">Selecione um horário</option>
                     <option value="09:00">09:00</option>
                     <option value="10:00">10:00</option>
@@ -38,12 +59,93 @@
                     <option value="15:00">15:00</option>
                     <option value="16:00">16:00</option>
                     <option value="17:00">17:00</option>
+                    <option value="21:00">21:00</option>
+
                 </select>
             </div>
 
-            <button type="button" class="btn-agendamento">Confirmar agendamento</button>
+            <button type="submit" class="btn-agendamento">
+                Confirmar agendamento
+            </button>
+
         </form>
+
     </section>
 </main>
+
+<script>
+const barbeiroSelect = document.getElementById('barbeiro');
+const dataInput = document.getElementById('data');
+const horarioSelect = document.getElementById('horario');
+
+const horariosDisponiveis = Array.from(
+    horarioSelect.options
+).filter(opcao => opcao.value);
+
+function obterDataLocal() {
+    const agora = new Date();
+
+    const ano = agora.getFullYear();
+    const mes = String(agora.getMonth() + 1).padStart(2, '0');
+    const dia = String(agora.getDate()).padStart(2, '0');
+
+    return `${ano}-${mes}-${dia}`;
+}
+
+
+dataInput.min = obterDataLocal();
+
+async function verificarHorarios() {
+    const barbeiro = barbeiroSelect.value;
+    const data = dataInput.value;
+
+    horariosDisponiveis.forEach(opcao => {
+        opcao.disabled = false;
+    });
+
+    horarioSelect.value = '';
+
+    if (!barbeiro || !data) {
+        atualizarHorariosPassados();
+        return;
+    }
+
+    const resposta = await fetch(
+        `/horarios_ocupados/?barbeiro=${encodeURIComponent(barbeiro)}&data=${encodeURIComponent(data)}`
+    );
+
+    const dados = await resposta.json();
+
+    horariosDisponiveis.forEach(opcao => {
+        if (dados.horarios.includes(opcao.value)) {
+            opcao.disabled = true;
+        }
+    });
+
+    atualizarHorariosPassados();
+}
+
+function atualizarHorariosPassados() {
+    if (dataInput.value !== obterDataLocal()) {
+        return;
+    }
+
+    const agora = new Date();
+
+    const horaAtual = String(agora.getHours()).padStart(2, '0');
+    const minutoAtual = String(agora.getMinutes()).padStart(2, '0');
+
+    const horarioAtual = `${horaAtual}:${minutoAtual}`;
+
+    horariosDisponiveis.forEach(opcao => {
+        if (opcao.value <= horarioAtual) {
+            opcao.disabled = true;
+        }
+    });
+}
+
+barbeiroSelect.addEventListener('change', verificarHorarios);
+dataInput.addEventListener('change', verificarHorarios);
+</script>
 
 {% endblock %}

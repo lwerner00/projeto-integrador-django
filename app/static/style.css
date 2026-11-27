@@ -5,9 +5,7 @@
 body {
     margin: 0;
     font-family: Arial, sans-serif;
-  
 }
-
 
 
 .header {
@@ -65,12 +63,11 @@ body {
 
 .apresentacao p {
     font-size: 16px;
-    /* color: #333; */
 }
 
 .btn-home {
     display: inline-block;
-    background-color: #785C34;
+    background-color: #785C34;   
     color: white;
     text-decoration: none;
     padding: 10px 20px;
@@ -88,10 +85,13 @@ body {
     padding: 30px 15px;
     display: flex;
     justify-content: center;
+
+    ;
 }
 
 .form-agendamento {
-    background-color: white;
+    background-color: #fff !important;
+    color: #2b2118;
     width: 100%;
     max-width: 500px;
     padding: 25px;
@@ -107,12 +107,13 @@ body {
 
 .form-agendamento p {
     text-align: center;
-    color: #666;
+    color: #5d4527;
     font-size: 14px;
 }
 
 .campo {
     margin-bottom: 18px;
+    
 }
 
 .campo label {
@@ -178,4 +179,20 @@ body {
     .form-agendamento h1 {
         font-size: 24px;
     }
+}
+
+.mensagem-erro {
+    color: #a00000;
+    background-color:#f8d7da;
+    padding: 10px;
+    border-radius: 5px;
+    text-align: center;
+}
+
+.mensagem-sucesso {
+    color: #155724;
+    background-color:  #d4edda;
+    padding: 10px;
+    border-radius: 5px;
+    text-align: center;
 }
