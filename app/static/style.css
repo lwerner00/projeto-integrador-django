@@ -146,6 +146,11 @@ body {
     cursor: pointer;
 }
 
+.card-conta{
+    background-color: #BD995F;
+}
+
+
 
 
 @media (max-width: 768px) {
