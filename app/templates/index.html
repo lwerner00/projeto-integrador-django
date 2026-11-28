@@ -1,0 +1,88 @@
+
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Agendamento - Barbearia</title>
+
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+
+<body>
+
+    <div class="pagina">
+
+        
+        <header class="header">
+
+            <div class="logo">
+                <img src="{% static 'images/logo-nexo2.jpeg' %}" alt="Logo Barbearia" >
+            </div>
+
+            <nav class="menu">
+                <a href="#">Minha conta</a>
+                <a href="#">Sair</a>
+            </nav>
+
+        </header>
+
+        
+        <main class="agendamento">
+
+            
+            <section class="card">
+                <h3>Barbeiro</h3>
+
+                <div class="opcoes">
+                    <button class="opcao"></button>
+                    <button class="opcao"></button>
+                    <button class="opcao"></button>
+                    <button class="opcao"></button>
+                </div>
+            </section>
+
+            
+            <section class="card">
+                <h3>Serviço</h3>
+
+                <div class="opcoes">
+                    <button class="opcao"></button>
+                    <button class="opcao"></button>
+                    <button class="opcao"></button>
+                    <button class="opcao"></button>
+                </div>
+            </section>
+
+            
+            <div class="coluna-direita">
+
+                <section class="card card-data">
+                    <label for="data">Barbeiros ativos hoje:</label>
+                    <input type="select">
+                    <div class="conteudo-card"></div>
+                    <div class="opcoes">
+                   
+                
+                </div>
+                </section>
+
+                <section class="card card-horario">
+                    <h3>Horário</h3>
+                    <div class="conteudo-card"></div>
+                    <button class="opcao"></button>
+                </section>
+
+                
+
+            </div>
+
+        </main>
+
+    </div>
+
+</body>
+</html>

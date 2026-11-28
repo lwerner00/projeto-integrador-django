@@ -1,0 +1,185 @@
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    background-color: #202020;
+    font-family: Arial, sans-serif;
+    color: #fff;
+}
+
+
+.pagina {
+    width: 90%;
+    max-width: 1150px;
+    min-height: 500px;
+    margin: 30px auto;
+    background-color: #191919;
+}
+
+
+.header {
+    width: 100%;
+    height: 80px;
+    background-color: #42392f;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    padding: 0 30px;
+}
+
+.logo img {
+    width: 120px;
+    height: 65px;
+    object-fit: contain;
+}
+
+.menu {
+    display: flex;
+    align-items: center;
+    gap: 25px;
+}
+
+.menu a {
+    color: #fff;
+    text-decoration: none;
+    font-size: 16px;
+    transition: 0.3s;
+}
+
+.menu a:hover {
+    color: #c5a77d;
+}
+
+
+.agendamento {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 20px;
+
+    padding: 30px;
+    align-items: start;
+}
+
+
+.card {
+    background-color: #42392f;
+    border-radius: 9px;
+
+    padding: 8px;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.card h3 {
+    font-size: 16px;
+    font-weight: normal;
+    margin-bottom: 10px;
+    text-align: center;
+}
+
+
+.opcoes {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.opcao {
+    width: 100%;
+    height: 45px;
+
+    border: none;
+    border-radius: 9px;
+
+    background-color: #30291f;
+    cursor: pointer;
+
+    transition: 0.3s;
+}
+
+.opcao:hover {
+    background-color: #5b4935;
+}
+
+
+.coluna-direita {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.card-data {
+    min-height: 130px;
+}
+
+.card-horario {
+    min-height: 130px;
+}
+
+.conteudo-card {
+    width: 100%;
+}
+
+.btn-agendar {
+    width: 100%;
+    height: 40px;
+
+    border: none;
+    border-radius: 8px;
+
+    background-color: #42392f;
+    color: white;
+
+    font-size: 16px;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.btn-agendar:hover {
+    background-color: #66533d;
+}
+
+
+@media (max-width: 650px) {
+
+    .pagina {
+        width: 95%;
+        margin: 15px auto;
+    }
+
+    .header {
+        padding: 0 15px;
+        height: 70px;
+    }
+
+    .logo img {
+        width: 120px;
+    }
+
+    .menu {
+        gap: 12px;
+    }
+
+    .menu a {
+        font-size: 13px;
+    }
+
+    .agendamento {
+        grid-template-columns: 1fr 1fr;
+        padding: 15px;
+        gap: 12px;
+    }
+
+    .coluna-direita {
+        grid-column: 1 / -1;
+    }
+}
