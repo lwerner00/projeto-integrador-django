@@ -1,15 +1,75 @@
-from django.shortcuts import render
+from django.shortcuts import render, redirect
 from django.http import JsonResponse
 from django.utils import timezone
+from django.contrib import messages
+from django.contrib.auth import authenticate, get_user_model, login as auth_login
+from django.db import transaction
 from datetime import datetime
+
 from .models import Cliente, Agendamento
+
+User = get_user_model()
 
 
 def home(request):
     return render(request, 'home.html')
 
 
+def criar_conta(request):
+    if request.method == 'POST':
+        nome = request.POST.get('nome')
+        sobrenome = request.POST.get('sobrenome')
+        cpf = request.POST.get('cpf', '').replace('.', '').replace('-', '').strip()
+        senha = request.POST.get('senha')
+
+        if len(cpf) != 11 or not cpf.isdigit():
+            messages.error(request, 'O CPF deve conter exatamente 11 números.')
+            return render(request, 'criar_conta.html')
+
+        if Cliente.objects.filter(cpf=cpf).exists() or User.objects.filter(username=cpf).exists():
+            messages.error(request, 'Já existe uma conta cadastrada com esse CPF.')
+            return render(request, 'criar_conta.html')
+
+        try:
+            with transaction.atomic():
+                usuario = User.objects.create_user(
+                    username=cpf,
+                    password=senha,
+                    first_name=nome,
+                    last_name=sobrenome
+                )
+
+                Cliente.objects.create(
+                    nome=nome,
+                    sobrenome=sobrenome,
+                    cpf=cpf,
+                    user=usuario
+                )
+
+            auth_login(request, usuario)
+
+            messages.success(request, 'Conta criada com sucesso!')
+            return redirect('agendar')
+
+        except Exception:
+            messages.error(request, 'Ocorreu um erro ao criar sua conta. Tente novamente.')
+
+    return render(request, 'criar_conta.html')
+
+
 def login(request):
+    if request.method == 'POST':
+        cpf = request.POST.get('cpf', '').replace('.', '').replace('-', '').strip()
+        senha = request.POST.get('senha')
+
+        usuario = authenticate(request, username=cpf, password=senha)
+
+        if usuario is not None:
+            auth_login(request, usuario)
+            return redirect('agendar')
+
+        messages.error(request, 'CPF ou senha inválidos.')
+
     return render(request, 'login.html')
 
 
@@ -29,30 +89,27 @@ def agendar(request):
                 'erro': 'Preencha todos os campos.'
             })
 
-        data_agendamento = datetime.strptime(
-            data, '%Y-%m-%d'
-        ).date()
-
-        horario_agendamento = datetime.strptime(
-            horario, '%H:%M'
-        ).time()
+        try:
+            data_agendamento = datetime.strptime(data, '%Y-%m-%d').date()
+            horario_agendamento = datetime.strptime(horario, '%H:%M').time()
+        except ValueError:
+            return render(request, 'agendar.html', {
+                'erro': 'Data ou horário inválido.'
+            })
 
         hoje = timezone.localdate()
         agora = timezone.localtime().time()
 
-        
         if data_agendamento < hoje:
             return render(request, 'agendar.html', {
                 'erro': 'Não é possível agendar em uma data passada.'
             })
 
-        
         if data_agendamento == hoje and horario_agendamento <= agora:
             return render(request, 'agendar.html', {
                 'erro': 'Não é possível agendar em um horário que já passou.'
             })
 
-       
         ocupado = Agendamento.objects.filter(
             barbeiro=barbeiro,
             data=data_agendamento,
@@ -64,7 +121,6 @@ def agendar(request):
                 'erro': 'Esse barbeiro já possui um agendamento nesse horário.'
             })
 
-        # Salva o agendamento
         Agendamento.objects.create(
             servico=servico,
             barbeiro=barbeiro,
