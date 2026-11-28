@@ -11,18 +11,6 @@ Login
 
         <form method="POST" action="">
             {% csrf_token %}
-
-            <div class="pt-5 d-flex flex-wrap justify-content-center align-items-center gap-3">
-                <div class="align-items-center gap-2">
-                    <h5 class="mb-0">Nome:</h5>
-                    <input type="text" name="nome" class="form-control w-auto" required>
-                </div>
-
-                <div class="align-items-center gap-2">
-                    <h5 class="mb-0">Sobrenome:</h5>
-                    <input type="text" name="sobrenome" class="form-control w-auto" required>
-                </div>
-            </div>
             
             <div class="pt-5 d-flex flex-wrap justify-content-center align-items-center gap-3">
                 <div class="align-items-center gap-2">
@@ -37,7 +25,7 @@ Login
             </div>
 
             <div class="pt-5">
-                <button type="submit" class="btn btn-primary px-4">Fazer Login</button>
+                <button type="submit" class="btn btn-primary px-4">Salvar</button>
             </div>
         </form>
 

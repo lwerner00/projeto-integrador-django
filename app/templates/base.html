@@ -38,21 +38,27 @@
                             <a class="nav-link" href="{% url 'home' %}">Início</a>
                         </li>
 
-                        <li class="nav-item">
-                            <a class="nav-link" href="{% url 'login' %}">Login</a>
-                        </li>
+                        {% if user.is_authenticated %}
+                            <li class="nav-item">
+                                <a class="nav-link" href="{% url 'agendar' %}">Agendar</a>
+                            </li>
 
-                        <li class="nav-item">
-                            <a class="nav-link" href="{% url 'agendar' %}">Agendar</a>
-                        </li>
+                            <li class="nav-item">
+                                <a class="nav-link" href="{% url 'minha_conta' %}">Minha Conta</a>
+                            </li>
 
-                        <li class="nav-item">
-                            <a class="nav-link" href="{% url 'minha_conta' %}">Minha Conta</a>
-                        </li>
+                            <li class="nav-item">
+                                <a class="nav-link" href="">Sair</a>
+                            </li>
+                        {% else %}
+                            <li class="nav-item">
+                                <a class="nav-link" href="{% url 'criar_conta' %}">Criar Conta</a>
+                            </li>
 
-                        <li class="nav-item">
-                            <a class="nav-link" href="">Sair</a>
-                        </li>
+                            <li class="nav-item">
+                                <a class="nav-link" href="{% url 'login' %}">Login</a>
+                            </li>
+                        {% endif %}
 
                     </ul>
                 </div>
