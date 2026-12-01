@@ -14,11 +14,27 @@
 
     <section class="apresentacao">
         <h1>Nexo Barber</h1>
+
         <p>Seu estilo, nossa dedicação.</p>
+
         <p>Um espaço pensado para cuidar do seu visual e proporcionar uma ótima experiência.</p>
+
         <p>Um espaço moderno, pensado para valorizar seu visual, sua personalidade e proporcionar momentos de cuidado e confiança.</p>
 
-        <a href="{% url 'agendar' %}" class="btn-home">Agendar horário</a>
+        {% if user.is_authenticated %}
+
+            <a href="{% url 'agendar' %}" class="btn-home">
+                Agendar horário
+            </a>
+
+        {% else %}
+
+            <a href="{% url 'login' %}" class="btn-home">
+                Agendar horário
+            </a>
+
+        {% endif %}
+
     </section>
 
 </main>
