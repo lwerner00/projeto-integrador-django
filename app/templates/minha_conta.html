@@ -18,11 +18,24 @@ Minha Conta
         
         <div class="col-md-4 mb-3">
             <div class="card card-custom p-3 h-100 card-conta">
-                <div class="d-flex justify-content-between align-items-center">
-                    <h6>Próximo Serviço</h6>
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <h6>Próximos Serviços</h6>
                     <i class="bi bi-people-fill text-primary fs-4"></i>
                 </div>
-                <p class="fs-1 mb-0"></p>
+
+                {% if proximos_agendamentos %}
+                    <ul class="list-unstyled mb-0">
+                        {% for corte in proximos_agendamentos %}
+                        <li class="border-bottom py-1">
+                            <strong>{{ corte.data|date:"d/m" }} às {{ corte.horario|time:"H:i" }}</strong> - {{ corte.servico }}
+                            <br>
+                            <small class="text-muted">Barbeiro: {{ corte.barbeiro }}</small>
+                        </li>
+                {% endfor %}
+                    </ul>
+                {% else %}
+                    <p class="text-muted mb-0">Nenhum corte agendado.</p>
+                {% endif %}
             </div>
         </div>
 

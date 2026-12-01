@@ -48,7 +48,12 @@
                             </li>
 
                             <li class="nav-item">
-                                <a class="nav-link" href="">Sair</a>
+                                <form action="{% url 'sair' %}" method="post" class="d-inline">
+                                    {% csrf_token %}
+                                    <button type="submit" class="nav-link btn btn-link border-0" style="cursor: pointer;">
+                                        Sair
+                                    </button>
+                                </form>
                             </li>
                         {% else %}
                             <li class="nav-item">

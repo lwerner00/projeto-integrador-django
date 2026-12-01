@@ -8,4 +8,5 @@ urlpatterns = [
     path('agendar/', views.agendar, name='agendar'),
     path('minha_conta/', views.minha_conta, name='minha_conta'),
     path('horarios_ocupados/', views.horarios_ocupados, name='horarios_ocupados'),
+    path('sair/', views.sair, name='sair'),
 ]
