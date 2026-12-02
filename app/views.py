@@ -1,21 +1,25 @@
+
 from datetime import datetime
+
 from django.db import transaction
 from django.db.models import Q
 from django.http import JsonResponse
-from django.shortcuts import render, redirect
+from django.shortcuts import render, redirect, get_object_or_404
 from django.utils import timezone
 from django.contrib import messages
 from django.contrib.auth import authenticate, get_user_model
 from django.contrib.auth import login as auth_login
 from django.contrib.auth import logout as auth_logout
-from django.contrib.auth.decorators import login_required
-from .models import Agendamento, Cliente
-from django.shortcuts import render, redirect, get_object_or_404
+from django.contrib.auth.decorators import login_required, user_passes_test
+
+from .models import Agendamento, Cliente, Barbeiro
 
 User = get_user_model()
 
+
 def home(request):
     return render(request, 'home.html')
+
 
 def criar_conta(request):
     if request.method == 'POST':
@@ -53,10 +57,11 @@ def criar_conta(request):
             messages.success(request, 'Conta criada com sucesso!')
             return redirect('agendar')
 
-        except Exception as e:
+        except Exception:
             messages.error(request, 'Ocorreu um erro ao criar sua conta. Tente novamente.')
 
     return render(request, 'criar_conta.html')
+
 
 def login(request):
     if request.method == 'POST':
@@ -67,11 +72,12 @@ def login(request):
 
         if usuario is not None:
             auth_login(request, usuario)
-            return redirect('agendar')
-        else:
-            messages.error(request, 'CPF ou senha inválidos.')
+            return redirect('home')
+
+        messages.error(request, 'CPF ou senha inválidos.')
 
     return render(request, 'login.html')
+
 
 @login_required
 def minha_conta(request):
@@ -108,59 +114,70 @@ def minha_conta(request):
 def sair(request):
     if request.method == 'POST':
         auth_logout(request)
+
     return redirect('home')
+
 
 
 @login_required
 def agendar(request):
+    cliente = getattr(request.user, 'visitor_record', None)
+
+    if not cliente:
+        messages.error(request, 'Apenas clientes cadastrados podem realizar agendamentos.')
+        return redirect('home')
+
+    barbeiros = Barbeiro.objects.all().order_by('nome', 'sobrenome')
+
     if request.method == 'POST':
         servico = request.POST.get('servico')
         barbeiro = request.POST.get('barbeiro')
         data = request.POST.get('data')
         horario = request.POST.get('horario')
 
-        if not data or not horario or not barbeiro or not servico:
-            return render(request, 'agendar.html', {
-                'erro': 'Preencha todos os campos.'
-            })
+        contexto = {'barbeiros': barbeiros}
 
-        cliente = getattr(request.user, 'visitor_record', None)
-        if not cliente:
-            return render(request, 'agendar.html', {
-                'erro': 'Apenas clientes cadastrados podem realizar agendamentos.'
-            })
+        if not data or not horario or not barbeiro or not servico:
+            contexto['erro'] = 'Preencha todos os campos.'
+            return render(request, 'agendar.html', contexto)
 
         try:
             data_agendamento = datetime.strptime(data, '%Y-%m-%d').date()
             horario_agendamento = datetime.strptime(horario, '%H:%M').time()
         except ValueError:
-            return render(request, 'agendar.html', {
-                'erro': 'Data ou horário inválido.'
-            })
+            contexto['erro'] = 'Data ou horário inválido.'
+            return render(request, 'agendar.html', contexto)
 
         hoje = timezone.localdate()
         agora = timezone.localtime().time()
 
         if data_agendamento < hoje:
-            return render(request, 'agendar.html', {
-                'erro': 'Não é possível agendar em uma data passada.'
-            })
+            contexto['erro'] = 'Não é possível agendar em uma data passada.'
+            return render(request, 'agendar.html', contexto)
 
         if data_agendamento == hoje and horario_agendamento <= agora:
-            return render(request, 'agendar.html', {
-                'erro': 'Não é possível agendar em um horário que já passou.'
-            })
+            contexto['erro'] = 'Não é possível agendar em um horário que já passou.'
+            return render(request, 'agendar.html', contexto)
+
+        barbeiro_existe = barbeiros.filter(
+            nome=barbeiro.split(' ', 1)[0],
+            sobrenome=barbeiro.split(' ', 1)[1] if ' ' in barbeiro else ''
+        ).exists()
+
+        if not barbeiro_existe:
+            contexto['erro'] = 'Selecione um barbeiro válido.'
+            return render(request, 'agendar.html', contexto)
 
         ocupado = Agendamento.objects.filter(
             barbeiro=barbeiro,
             data=data_agendamento,
-            horario=horario_agendamento
+            horario=horario_agendamento,
+            cancelado=False
         ).exists()
 
         if ocupado:
-            return render(request, 'agendar.html', {
-                'erro': 'Esse barbeiro já possui um agendamento nesse horário.'
-            })
+            contexto['erro'] = 'Esse barbeiro já possui um agendamento nesse horário.'
+            return render(request, 'agendar.html', contexto)
 
         Agendamento.objects.create(
             cliente=cliente,
@@ -173,7 +190,10 @@ def agendar(request):
         messages.success(request, 'Agendamento realizado com sucesso!')
         return redirect('minha_conta')
 
-    return render(request, 'agendar.html')
+    return render(request, 'agendar.html', {
+        'barbeiros': barbeiros
+    })
+
 
 
 def horarios_ocupados(request):
@@ -182,7 +202,8 @@ def horarios_ocupados(request):
 
     horarios = Agendamento.objects.filter(
         barbeiro=barbeiro,
-        data=data
+        data=data,
+        cancelado=False
     ).values_list('horario', flat=True)
 
     return JsonResponse({
@@ -192,13 +213,82 @@ def horarios_ocupados(request):
         ]
     })
 
+
 @login_required
 def cancelar_corte(request, agendamento_id):
     if request.method == 'POST':
         cliente = getattr(request.user, 'visitor_record', None)
-        agendamento = get_object_or_404(Agendamento, id=agendamento_id, cliente=cliente)
+
+        if not cliente:
+            return redirect('home')
+
+        agendamento = get_object_or_404(
+            Agendamento,
+            id=agendamento_id,
+            cliente=cliente
+        )
+
         agendamento.cancelado = True
         agendamento.save()
+
         messages.success(request, 'Agendamento cancelado com sucesso!')
 
     return redirect('minha_conta')
+
+
+@login_required
+@user_passes_test(lambda user: user.is_superuser)
+def barbeiro_admin(request):
+    barbeiros = Barbeiro.objects.all().order_by('nome', 'sobrenome')
+
+    agendamentos = Agendamento.objects.select_related(
+        'cliente'
+    ).order_by('-data', '-horario')
+
+    return render(request, 'barbeiroadmin.html', {
+        'barbeiros': barbeiros,
+        'agendamentos': agendamentos
+    })
+
+
+@login_required
+@user_passes_test(lambda user: user.is_superuser)
+def cadastrar_barbeiro(request):
+    if request.method == 'POST':
+        nome = request.POST.get('nome', '').strip()
+        sobrenome = request.POST.get('sobrenome', '').strip()
+        cpf = request.POST.get('cpf', '').replace('.', '').replace('-', '').strip()
+        senha = request.POST.get('senha', '')
+
+        if not nome or not sobrenome or not senha or len(cpf) != 11 or not cpf.isdigit():
+            messages.error(request, 'Preencha todos os campos corretamente.')
+            return redirect('cadastrar_barbeiro')
+
+        if Barbeiro.objects.filter(cpf=cpf).exists() or User.objects.filter(username=cpf).exists():
+            messages.error(request, 'Já existe um cadastro com esse CPF.')
+            return redirect('cadastrar_barbeiro')
+
+        try:
+            with transaction.atomic():
+                usuario = User.objects.create_user(
+                    username=cpf,
+                    password=senha,
+                    first_name=nome,
+                    last_name=sobrenome
+                )
+
+                Barbeiro.objects.create(
+                    nome=nome,
+                    sobrenome=sobrenome,
+                    cpf=cpf,
+                    user=usuario
+                )
+
+            messages.success(request, 'Barbeiro cadastrado com sucesso!')
+            return redirect('barbeiro_admin')
+
+        except Exception:
+            messages.error(request, 'Erro ao cadastrar barbeiro.')
+            return redirect('cadastrar_barbeiro')
+
+    return render(request, 'cadastrar_barbeiro.html')

@@ -1,0 +1,101 @@
+
+{% extends 'base.html' %}
+
+{% block title %}Cadastrar Barbeiro - Nexo Barber{% endblock %}
+
+{% block content %}
+
+<div class="container py-5">
+
+    <div class="row justify-content-center">
+        <div class="col-md-7 col-lg-6">
+
+            <div class="card bg-dark border-secondary shadow">
+                <div class="card-body p-4">
+
+                    <div class="text-center mb-4">
+                        <i class="bi bi-person-plus fs-1"></i>
+                        <h2 class="fw-bold mt-2">Cadastrar Barbeiro</h2>
+                        <p class="text-secondary">Preencha os dados para criar o acesso.</p>
+                    </div>
+
+                    {% if messages %}
+                        {% for message in messages %}
+                            <div class="alert alert-{{ message.tags|default:'info' }}">
+                                {{ message }}
+                            </div>
+                        {% endfor %}
+                    {% endif %}
+
+                    <form method="POST">
+                        {% csrf_token %}
+
+                        <div class="mb-3">
+                            <label for="nome" class="form-label">Nome</label>
+                            <input
+                                type="text"
+                                class="form-control"
+                                id="nome"
+                                name="nome"
+                                maxlength="100"
+                                required
+                            >
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="sobrenome" class="form-label">Sobrenome</label>
+                            <input
+                                type="text"
+                                class="form-control"
+                                id="sobrenome"
+                                name="sobrenome"
+                                maxlength="100"
+                                required
+                            >
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="cpf" class="form-label">CPF</label>
+                            <input
+                                type="text"
+                                class="form-control"
+                                id="cpf"
+                                name="cpf"
+                                maxlength="14"
+                                placeholder="000.000.000-00"
+                                required
+                            >
+                        </div>
+
+                        <div class="mb-4">
+                            <label for="senha" class="form-label">Senha de acesso</label>
+                            <input
+                                type="password"
+                                class="form-control"
+                                id="senha"
+                                name="senha"
+                                required
+                            >
+                        </div>
+
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-light">
+                                Cadastrar Barbeiro
+                            </button>
+
+                            <a href="{% url 'barbeiro_admin' %}" class="btn btn-outline-light">
+                                Voltar ao painel
+                            </a>
+                        </div>
+
+                    </form>
+
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+</div>
+
+{% endblock %}

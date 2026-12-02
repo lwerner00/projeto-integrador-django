@@ -1,7 +1,8 @@
+
 {% extends 'base.html' %}
 {% load static %}
 
-{% block title %}Agendar - Nexo Barbers{% endblock %}
+{% block title %}Agendar - Nexo Barber{% endblock %}
 
 {% block content %}
 
@@ -36,9 +37,13 @@
                 <label for="barbeiro">Barbeiro</label>
                 <select id="barbeiro" name="barbeiro" required>
                     <option value="">Selecione um barbeiro</option>
-                    <option value="Barbeiro 1">Barbeiro 1</option>
-                    <option value="Barbeiro 2">Barbeiro 2</option>
-                    <option value="Barbeiro 3">Barbeiro 3</option>
+                    {% for barbeiro in barbeiros %}
+                        <option value="{{ barbeiro.nome }} {{ barbeiro.sobrenome }}">
+                            {{ barbeiro.nome }} {{ barbeiro.sobrenome }}
+                        </option>
+                    {% empty %}
+                        <option value="" disabled>Nenhum barbeiro cadastrado</option>
+                    {% endfor %}
                 </select>
             </div>
 
@@ -60,7 +65,6 @@
                     <option value="16:00">16:00</option>
                     <option value="17:00">17:00</option>
                     <option value="21:00">21:00</option>
-
                 </select>
             </div>
 
@@ -91,7 +95,6 @@ function obterDataLocal() {
 
     return `${ano}-${mes}-${dia}`;
 }
-
 
 dataInput.min = obterDataLocal();
 
