@@ -32,7 +32,12 @@ Criar Conta
 
                 <div class="align-items-center gap-2">
                     <h5 class="mb-0">Senha:</h5>
-                    <input type="password" name="senha" class="form-control w-auto" required>
+                    <div class="input-group w-auto">
+                        <input type="password" name="senha" id="inputSenha" class="form-control" required>
+                        <button class="btn btn-outline-secondary" type="button" id="btnMostrarSenha">
+                            <i class="bi bi-eye" id="iconeSenha"></i>
+                        </button>
+                    </div>
                 </div>
             </div>
 
@@ -50,5 +55,22 @@ Criar Conta
         {% endif %} 
 
     </div>
+
+
+    <script>
+        const btnMostrarSenha = document.getElementById('btnMostrarSenha');
+        const inputSenha = document.getElementById('inputSenha');
+        const iconeSenha = document.getElementById('iconeSenha');
+
+        btnMostrarSenha.addEventListener('click', function () {
+            if (inputSenha.type === 'password') {
+                inputSenha.type = 'text';
+                iconeSenha.classList.replace('bi-eye', 'bi-eye-slash');
+            } else {
+                inputSenha.type = 'password';
+                iconeSenha.classList.replace('bi-eye-slash', 'bi-eye');
+            }
+        });
+    </script>
 
 {% endblock %}

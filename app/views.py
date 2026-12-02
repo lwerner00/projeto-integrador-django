@@ -1,16 +1,16 @@
 from datetime import datetime
+from django.db import transaction
 from django.db.models import Q
-from django.utils import timezone
 from django.http import JsonResponse
-from django.shortcuts import render
-
 from django.shortcuts import render, redirect
+from django.utils import timezone
 from django.contrib import messages
 from django.contrib.auth import authenticate, get_user_model
-from django.db import transaction
-from .models import Agendamento, Cliente
 from django.contrib.auth import login as auth_login
 from django.contrib.auth import logout as auth_logout
+from django.contrib.auth.decorators import login_required
+from .models import Agendamento, Cliente
+from django.shortcuts import render, redirect, get_object_or_404
 
 User = get_user_model()
 
@@ -73,11 +73,37 @@ def login(request):
 
     return render(request, 'login.html')
 
+@login_required
 def minha_conta(request):
-    return render(request, 'minha_conta.html')
+    hoje = timezone.localdate()
+    agora = timezone.localtime().time()
 
-def agendar(request):
-    return render(request, 'agendar.html')
+    cliente = getattr(request.user, 'visitor_record', None)
+
+    if cliente:
+        proximos_agendamentos = Agendamento.objects.filter(
+            cliente=cliente,
+            cancelado=False
+        ).filter(
+            Q(data__gt=hoje) | Q(data=hoje, horario__gte=agora)
+        ).order_by('data', 'horario')
+
+        agendamentos_cancelados = Agendamento.objects.filter(
+            cliente=cliente,
+            cancelado=True
+        ).order_by('-data', '-horario')
+    else:
+        proximos_agendamentos = Agendamento.objects.none()
+        agendamentos_cancelados = Agendamento.objects.none()
+
+    proximo_corte = proximos_agendamentos.first()
+
+    return render(request, 'minha_conta.html', {
+        'proximos_agendamentos': proximos_agendamentos,
+        'proximo_corte': proximo_corte,
+        'agendamentos_cancelados': agendamentos_cancelados,
+    })
+
 
 def sair(request):
     if request.method == 'POST':
@@ -85,6 +111,7 @@ def sair(request):
     return redirect('home')
 
 
+@login_required
 def agendar(request):
     if request.method == 'POST':
         servico = request.POST.get('servico')
@@ -95,6 +122,12 @@ def agendar(request):
         if not data or not horario or not barbeiro or not servico:
             return render(request, 'agendar.html', {
                 'erro': 'Preencha todos os campos.'
+            })
+
+        cliente = getattr(request.user, 'visitor_record', None)
+        if not cliente:
+            return render(request, 'agendar.html', {
+                'erro': 'Apenas clientes cadastrados podem realizar agendamentos.'
             })
 
         try:
@@ -130,15 +163,15 @@ def agendar(request):
             })
 
         Agendamento.objects.create(
+            cliente=cliente,
             servico=servico,
             barbeiro=barbeiro,
             data=data_agendamento,
             horario=horario_agendamento
         )
 
-        return render(request, 'minha_conta.html', {
-            'mensagem': 'Agendamento realizado com sucesso!'
-        })
+        messages.success(request, 'Agendamento realizado com sucesso!')
+        return redirect('minha_conta')
 
     return render(request, 'agendar.html')
 
@@ -159,19 +192,13 @@ def horarios_ocupados(request):
         ]
     })
 
+@login_required
+def cancelar_corte(request, agendamento_id):
+    if request.method == 'POST':
+        cliente = getattr(request.user, 'visitor_record', None)
+        agendamento = get_object_or_404(Agendamento, id=agendamento_id, cliente=cliente)
+        agendamento.cancelado = True
+        agendamento.save()
+        messages.success(request, 'Agendamento cancelado com sucesso!')
 
-def mostrar_corte(request):
-    hoje = timezone.localdate()
-    agora = timezone.localtime().time()
-
-    proximos_agendamentos = Agendamento.objects.filter(
-        Q(data__gt=hoje) | Q(data=hoje, horario__gte=agora)
-    ).order_by('data', 'horario')
-
-
-    proximo_corte = proximos_agendamentos.first()
-
-    return render(request, 'seu_template.html', {
-        'proximos_agendamentos': proximos_agendamentos,
-        'proximo_corte': proximo_corte,
-    })
+    return redirect('minha_conta')
