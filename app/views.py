@@ -292,3 +292,39 @@ def cadastrar_barbeiro(request):
             return redirect('cadastrar_barbeiro')
 
     return render(request, 'cadastrar_barbeiro.html')
+
+
+def reagendar(request, agendamento_id):
+    agendamento = get_object_or_404(Agendamento, id=agendamento_id)
+
+    if request.method == 'POST':
+        nova_data = request.POST.get('data')
+        novo_horario = request.POST.get('horario')
+
+        if not nova_data or not novo_horario:
+            return render(request, 'reagendar.html', {
+                'agendamento': agendamento,
+                'erro': 'Preencha a nova data e o novo horário.'
+            })
+
+       
+        horario_ocupado = Agendamento.objects.filter(
+            barbeiro=agendamento.barbeiro,
+            data=nova_data,
+            horario=novo_horario,
+            cancelado=False
+        ).exclude(id=agendamento.id).exists()
+
+        if horario_ocupado:
+            return render(request, 'reagendar.html', {
+                'agendamento': agendamento,
+                'erro': 'Este horário já está ocupado para este barbeiro.'
+            })
+
+        agendamento.data = nova_data
+        agendamento.horario = novo_horario
+        agendamento.save()
+
+        return redirect('barbeiro_admin')
+
+    return render(request, 'reagendar.html', {'agendamento': agendamento})

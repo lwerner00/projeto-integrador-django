@@ -107,6 +107,7 @@
                                             <span class="badge text-bg-danger">Cancelado</span>
                                         {% else %}
                                             <span class="badge text-bg-success">Confirmado</span>
+                                            <a href="{% url 'reagendar_corte' agendamento.id %}"><span class="badge text-bg-primary">Reagendar</span></a>
                                         {% endif %}
                                     </td>
                                 </tr>

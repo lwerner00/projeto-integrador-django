@@ -1,0 +1,143 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Reagendar Corte{% endblock %}
+
+{% block content %}
+
+<main class="pagina-agendamento">
+    <section class="form-agendamento">
+
+        <h1>Reagendar horário</h1>
+        <p>Escolha a nova data e o novo horário para o atendimento.</p>
+
+        {% if erro %}
+            <p class="mensagem-erro">{{ erro }}</p>
+        {% endif %}
+
+        {% if mensagem %}
+            <p class="mensagem-sucesso">{{ mensagem }}</p>
+        {% endif %}
+
+        <form method="post">
+            {% csrf_token %}
+
+            <div class="campo">
+                <label for="servico">Serviço</label>
+                <input type="text" id="servico" name="servico" value="{{ agendamento.servico }}" readonly>
+            </div>
+
+            <div class="campo">
+                <label for="barbeiro">Barbeiro</label>
+                <input type="text" id="barbeiro" name="barbeiro" value="{{ agendamento.barbeiro }}" readonly>
+            </div>
+
+            <div class="campo">
+                <label for="data">Nova Data</label>
+                <input type="date" id="data" name="data" value="{{ agendamento.data|date:'Y-m-d' }}" required>
+            </div>
+
+            <div class="campo">
+                <label for="horario">Novo Horário</label>
+                <select id="horario" name="horario" required>
+                    <option value="">Selecione um horário</option>
+                    <option value="09:00" {% if agendamento.horario == '09:00' %}selected{% endif %}>09:00</option>
+                    <option value="10:00" {% if agendamento.horario == '10:00' %}selected{% endif %}>10:00</option>
+                    <option value="11:00" {% if agendamento.horario == '11:00' %}selected{% endif %}>11:00</option>
+                    <option value="13:00" {% if agendamento.horario == '13:00' %}selected{% endif %}>13:00</option>
+                    <option value="14:00" {% if agendamento.horario == '14:00' %}selected{% endif %}>14:00</option>
+                    <option value="15:00" {% if agendamento.horario == '15:00' %}selected{% endif %}>15:00</option>
+                    <option value="16:00" {% if agendamento.horario == '16:00' %}selected{% endif %}>16:00</option>
+                    <option value="17:00" {% if agendamento.horario == '17:00' %}selected{% endif %}>17:00</option>
+                    <option value="21:00" {% if agendamento.horario == '21:00' %}selected{% endif %}>21:00</option>
+                </select>
+            </div>
+
+            <button type="submit" class="btn-agendamento">
+                Confirmar reagendamento
+            </button>
+
+        </form>
+
+    </section>
+</main>
+
+<script>
+const barbeiroInput = document.getElementById('barbeiro');
+const dataInput = document.getElementById('data');
+const horarioSelect = document.getElementById('horario');
+
+const horariosDisponiveis = Array.from(
+    horarioSelect.options
+).filter(opcao => opcao.value);
+
+function obterDataLocal() {
+    const agora = new Date();
+
+    const ano = agora.getFullYear();
+    const mes = String(agora.getMonth() + 1).padStart(2, '0');
+    const dia = String(agora.getDate()).padStart(2, '0');
+
+    return `${ano}-${mes}-${dia}`;
+}
+
+dataInput.min = obterDataLocal();
+
+async function verificarHorarios(limparSelecao = true) {
+    const barbeiro = barbeiroInput.value;
+    const data = dataInput.value;
+
+    horariosDisponiveis.forEach(opcao => {
+        opcao.disabled = false;
+    });
+
+    if (limparSelecao) {
+        horarioSelect.value = '';
+    }
+
+    if (!barbeiro || !data) {
+        atualizarHorariosPassados();
+        return;
+    }
+
+    const resposta = await fetch(
+        `/horarios_ocupados/?barbeiro=${encodeURIComponent(barbeiro)}&data=${encodeURIComponent(data)}`
+    );
+
+    const dados = await resposta.json();
+
+    horariosDisponiveis.forEach(opcao => {
+        if (dados.horarios.includes(opcao.value)) {
+            opcao.disabled = true;
+        }
+    });
+
+    atualizarHorariosPassados();
+}
+
+function atualizarHorariosPassados() {
+    if (dataInput.value !== obterDataLocal()) {
+        return;
+    }
+
+    const agora = new Date();
+
+    const horaAtual = String(agora.getHours()).padStart(2, '0');
+    const minutoAtual = String(agora.getMinutes()).padStart(2, '0');
+
+    const horarioAtual = `${horaAtual}:${minutoAtual}`;
+
+    horariosDisponiveis.forEach(opcao => {
+        if (opcao.value <= horarioAtual) {
+            opcao.disabled = true;
+        }
+    });
+}
+
+dataInput.addEventListener('change', () => verificarHorarios(true));
+
+// Verifica os horários ocupados assim que a página carrega
+verificarHorarios(false);
+</script>
+
+{% endblock %}
